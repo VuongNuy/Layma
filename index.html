@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Layma Link Bypass</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--text:#eef4ff;--muted:#9aabc2;--accent:#657cff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2a48 0,#0b1220 55%);font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px)}header{display:flex;align-items:center;gap:13px;margin-bottom:22px}.logo{width:50px;height:50px;border-radius:15px;background:#25365d;display:grid;place-items:center;font-size:25px}h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.card{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:19px;padding:20px;margin:14px 0;box-shadow:0 14px 45px #0003}.label{font-weight:650;margin-bottom:12px;display:block}input{width:100%;padding:15px;border-radius:12px;border:1px solid var(--line);background:#0b1423;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{width:100%;margin-top:12px;background:linear-gradient(110deg,#536dff,#8a5cff);color:white}.secondary{background:#1b2a40;color:var(--text);border:1px solid var(--line);flex:1}.actions{display:flex;gap:10px;margin-top:14px}.status{color:var(--muted);font-size:14px;line-height:1.5}.result{font-size:13px;overflow-wrap:anywhere;margin-top:10px;color:#b9c9ff}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">🔗</div><div><h1>Layma Link Bypass</h1><p>Link redirect analyzer · Bản thử nghiệm</p></div></header>
+<section class="card">
+<label class="label" for="url">Nhập link Layma.net</label>
+<input id="url" type="url" placeholder="https://layma.net/..." autocomplete="url">
+<button class="primary" id="analyze">⚡ PHÂN TÍCH LINK</button>
+<p class="hint">Công cụ kiểm tra định dạng URL. Không tự vượt quảng cáo, CAPTCHA, đăng nhập hoặc các bước xác minh.</p>
+</section>
+<section class="card">
+<strong>Kết quả</strong>
+<p class="status" id="status" aria-live="polite">Đang chờ bạn nhập link.</p>
+<div class="result" id="result"></div>
+<div class="actions"><button class="secondary" id="copy" disabled>Copy link</button><button class="secondary" id="open" disabled>Mở link</button></div>
+</section>
+<p class="foot">Layma Link Bypass · Sử dụng an toàn và có trách nhiệm</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let target = "";
+ function clear(){target="";$("result").textContent="";$("copy").disabled=true;$("open").disabled=true;}
+ $("analyze").addEventListener("click",()=>{
+   clear();
+   let u;
+   try { u = new URL($("url").value.trim()); } catch { $("status").textContent="Link không hợp lệ. Hãy nhập URL đầy đủ."; return; }
+   if(!["http:","https:"].includes(u.protocol)){ $("status").textContent="Chỉ hỗ trợ địa chỉ HTTP/HTTPS."; return; }
+   if(!/(^|\\.)layma\\.net$/i.test(u.hostname)){ $("status").textContent="Tên miền không phải layma.net."; return; }
+   target=u.href;
+   $("status").textContent="Đã kiểm tra định dạng. GitHub Pages chỉ chạy nội dung tĩnh nên không thể tự phân tích redirect phía máy chủ.";
+   $("result").textContent="Link đã nhập: "+target;
+   $("copy").disabled=false;$("open").disabled=false;
+ });
+ $("copy").addEventListener("click",async()=>{
+   if(!target)return;
+   try{await navigator.clipboard.writeText(target);$("status").textContent="Đã sao chép link.";}
+   catch{$("status").textContent="Không thể sao chép tự động trên trình duyệt này.";}
+ });
+ $("open").addEventListener("click",()=>{if(target)window.open(target,"_blank","noopener,noreferrer");});
+})();
+</script>
+</body>
+</html>
